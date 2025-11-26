@@ -1325,7 +1325,6 @@
 					window.scrollTo({ top: offsetPosition, behavior: "smooth" });
 				}
 			} else {
-				// Expand - show all plans
 				hiddenPlans.forEach((plan) => plan.classList.remove("plan-hidden"));
 				showText.style.display = "none";
 				hideText.style.display = "inline";
@@ -1334,22 +1333,47 @@
 		});
 	}
 
+	function initPlansTableVisibility() {
+		const tableBody = document.getElementById("plansTableBody");
+		if (!tableBody) return;
+
+		const showAll = tableBody.getAttribute("data-show-all") === "true";
+		const isFilterActive = tableBody.getAttribute("data-filter-active") === "true";
+		const allRows = Array.from(tableBody.querySelectorAll(".plan-table-row"));
+
+		if (showAll) {
+			allRows.forEach((row) => row.classList.remove("plan-row-hidden"));
+
+			return;
+		}
+
+		if (isFilterActive || allRows.some(row => row.classList.contains("plan-row-hidden"))) {
+			allRows.forEach((row, index) => {
+				if (index < 6) row.classList.remove("plan-row-hidden");
+				else row.classList.add("plan-row-hidden");
+			});
+		}
+	}
+
 	function initPlansTableToggle() {
 		const toggleBtn = document.getElementById('togglePlansTableBtn');
+		const tableBody = document.getElementById('plansTableBody');
 
-		if (!toggleBtn) return;
+		if (!toggleBtn || !tableBody) return;
 
-		const hiddenRows = document.querySelectorAll('.plan-row-hidden');
 		const showText = toggleBtn.querySelector('.show-text');
 		const hideText = toggleBtn.querySelector('.hide-text');
 		const sortControlsRow = document.getElementById('plansTableSortControlsRow');
 
 		toggleBtn.addEventListener('click', () => {
 			const isExpanded = toggleBtn.classList.contains('expanded');
+			const allRows = Array.from(tableBody.querySelectorAll('.plan-table-row'));
 
 			if (isExpanded) {
 				// Collapse - hide extra rows and sort controls
-				hiddenRows.forEach((row) => row.classList.add("plan-row-hidden"));
+				allRows.forEach((row, index) => {
+					if (index >= 6) row.classList.add("plan-row-hidden")
+				});
 				showText.style.display = "inline";
 				hideText.style.display = "none";
 				toggleBtn.classList.remove("expanded");
@@ -1367,15 +1391,12 @@
 					window.scrollTo({ top: offsetPosition, behavior: "smooth" });
 				}
 			} else {
-				// Expand - show all rows and sort controls
-				hiddenRows.forEach((row) => row.classList.remove("plan-row-hidden"));
+				allRows.forEach((row) => row.classList.remove("plan-row-hidden"));
 				showText.style.display = "none";
 				hideText.style.display = "inline";
 				toggleBtn.classList.add("expanded");
 
-				if (sortControlsRow) {
-					sortControlsRow.style.display = "block";
-				}
+				if (sortControlsRow) sortControlsRow.style.display = "block";
 			}
 		});
 	}
@@ -1586,6 +1607,7 @@
 	changeSortFocus();
 	setInterval(changeSortFocus, CYCLE);
 	initMarketingPlansToggle();
+	initPlansTableVisibility();
 	initPlansTableToggle();
 	initPlansTableSorting();
 	initPlansSorting();

@@ -18,7 +18,9 @@
                     </button>
                     <div id="plansTableSortDropdown" class="sort-dropdown">
                         <button class="sort-option" data-sort="default">Default</button>
+                        {% if not filter_type %}
                         <button class="sort-option" data-sort="type">Plan Type</button>
+                        {% endif %}
                         <button class="sort-option" data-sort="time">Time (Shortest First)</button>
                         <button class="sort-option" data-sort="pages">Pages (Fewest First)</button>
                         <button class="sort-option" data-sort="strategic">Strategic Level</button>
@@ -42,9 +44,10 @@
                         <th class="text-center">Actions</th>
                     </tr>
                     </thead>
-                    <tbody id="plansTableBody">
+                    <tbody id="plansTableBody" data-filter-active="{% if filter_type %}true{% else %}false{% endif %}" data-show-all="{% if show_all %}true{% else %}false{% endif %}">
                     {% for plan in plans %}
-                    <tr class="{% if not show_all and forloop.counter > 6 %}plan-row-hidden{% endif %}"
+                    {% if not filter_type or plan.type == filter_type %}
+                    <tr class="plan-table-row {% if not show_all %}plan-row-hidden{% endif %}"
                         data-original-order="{{ forloop.counter }}"
                         data-type="{{ plan.type }}"
                         data-time="{{ plan.time }}"
@@ -110,12 +113,14 @@
                             </div>
                         </td>
                     </tr>
+                    {% endif %}
                     {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
 
+        {% if show_toggle_button|default:True %}
         {% if plans|length > 6 %}
         <div class="col-lg-12">
             <div class="show-more-btn-container">
@@ -125,6 +130,7 @@
                 </button>
             </div>
         </div>
+        {% endif %}
         {% endif %}
 
         <div class="col-lg-12">
