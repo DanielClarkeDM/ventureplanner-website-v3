@@ -26,4 +26,5 @@ urlpatterns = [
     path("project-single/", views.project_single, name="project-single"),
     path('support/submit/', views.support_submit, name='support_submit'),
     path('robots.txt', views.robots_txt, name='robots_txt'),
+    path('manage/hero-content/', views.hero_admin, name='hero_admin'),
 ]

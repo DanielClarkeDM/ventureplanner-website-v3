@@ -1,3 +1,4 @@
+{% if hero.enabled|default:True %}
 <div class="hero-elite bg-section dark-section">
     <!-- Hero Box Start -->
     <div class="hero-box-elite">
@@ -6,13 +7,13 @@
                 <div class="col-lg-12">
                     <!-- Hero Content Start -->
                     <div class="hero-content-elite" style="max-width: 835px">
-                        {% include 'partials/sitewide/section-title.html' with subtitle="AI-Powered Business Planning" title="A Step-by-Step Business Plan, Built One Question at a Time." title_tag='h1' paragraph="Venture Planner is the world's most advanced business planning platform. Move beyond generic, fill-in-the-blank templates and co-create a bespoke, data-driven strategy that is as unique as your business." paragraph_delay="0.2s" %}
+                        {% include 'partials/sitewide/section-title.html' with subtitle=hero.subtitle|default:"AI-Powered Business Planning" title=hero.title|default:"A Step-by-Step Business Plan, Built One Question at a Time." title_tag='h1' paragraph=hero.paragraph|default:"Venture Planner is the world's most advanced business planning platform. Move beyond generic, fill-in-the-blank templates and co-create a bespoke, data-driven strategy that is as unique as your business." paragraph_delay="0.2s" %}
 
                         <!-- Hero Button Start -->
                         <div class="hero-btn-elite wow fadeInUp" data-wow-delay="0.4s">
-                                    <a href="{% url 'marketing-plans'%}"
-                               class="btn-default btn-highlighted hero-border-btn">Marketing Plans</a>
-                            <a href="https://app.ventureplanner.ai/business_register" class="btn-default btn-highlighted-elite hero-border-btn">{{ MAIN_CTA_TEXT }}</a>
+                            <a href="{{ hero.secondary_cta_url|default:'/marketing-plans/' }}"
+                               class="btn-default btn-highlighted hero-border-btn">{{ hero.secondary_cta_text|default:"Marketing Plans" }}</a>
+                            <a href="{{ hero.cta_url|default:'https://app.ventureplanner.ai/business_register' }}" class="btn-default btn-highlighted-elite hero-border-btn">{{ hero.cta_text|default:MAIN_CTA_TEXT }}</a>
                         </div>
                         <!-- Hero Button End -->
                     </div>
@@ -23,3 +24,4 @@
     </div>
     {% include "partials/business-hero-video-partial.html" %}
 </div>
+{% endif %}

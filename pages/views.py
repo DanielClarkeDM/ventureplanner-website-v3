@@ -191,8 +191,11 @@ def case_study_single(request):
 
 def marketing_plans(request):
     from .plan_data import get_plans_by_type
+    from .hero_content import get_hero_content
+
     marketing_plans_list = get_plans_by_type('marketing')
     latest_posts = Blog.objects.filter(draft=False)[:4]
+    hero_content = get_hero_content('marketing')
     file_path = os.path.join(settings.BASE_DIR, 'static', 'data', 'examples.json')
     examples = []
 
@@ -252,14 +255,21 @@ def marketing_plans(request):
         'marketing_plans': marketing_plans_list, # Your original "plans"
         'latest_posts': latest_posts,
         'plans': examples,                       # Business plan examples for the table
+        'hero': hero_content,                    # Hero content from TinyDB
     }
 
     return render(request, "pages/marketing-plans.html", context)
 
 def business_plans(request):
-    latest_posts = Blog.objects.filter(draft=False)[:4]
+    from .hero_content import get_hero_content
 
-    context = { 'latest_posts': latest_posts }
+    latest_posts = Blog.objects.filter(draft=False)[:4]
+    hero_content = get_hero_content('business')
+
+    context = {
+        'latest_posts': latest_posts,
+        'hero': hero_content,
+    }
 
     return render(request, "pages/business-plans.html", context)
 
@@ -297,3 +307,44 @@ def robots_txt(request):
         f"Sitemap: {request.scheme}://{request.get_host()}/sitemap.xml",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
+
+# Hero Content Management Views
+from .hero_content import get_all_hero_content, get_hero_content, update_hero_content
+
+def hero_admin(request):
+    """View and edit hero content - No authentication required."""
+    # Get all hero content
+    heroes = get_all_hero_content()
+
+    # Handle form submission
+    if request.method == 'POST':
+        hero_type = request.POST.get('hero_type')
+        if hero_type:
+            updates = {
+                'subtitle': request.POST.get('subtitle', ''),
+                'title': request.POST.get('title', ''),
+                'paragraph': request.POST.get('paragraph', ''),
+                'cta_text': request.POST.get('cta_text', ''),
+                'cta_url': request.POST.get('cta_url', ''),
+                'enabled': request.POST.get('enabled') == 'on',
+            }
+
+            # Add type-specific fields
+            if hero_type == 'business':
+                updates['secondary_cta_text'] = request.POST.get('secondary_cta_text', '')
+                updates['secondary_cta_url'] = request.POST.get('secondary_cta_url', '')
+            elif hero_type == 'marketing':
+                updates['satisfaction_text'] = request.POST.get('satisfaction_text', '')
+                updates['trust_text'] = request.POST.get('trust_text', '')
+
+            if update_hero_content(hero_type, updates):
+                messages.success(request, f'Successfully updated {hero_type} hero content!')
+            else:
+                messages.error(request, f'Failed to update {hero_type} hero content.')
+
+            return redirect('hero_admin')
+
+    context = {
+        'heroes': heroes,
+    }
+    return render(request, "pages/hero-admin.html", context)

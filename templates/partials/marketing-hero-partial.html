@@ -1,4 +1,5 @@
 {% load static %}
+{% if hero.enabled|default:True %}
 <div class="hero-silver bg-section dark-section parallaxie">
     <div class="container-fluid">
         <div class="row">
@@ -11,13 +12,13 @@
                 <div class="hero-box-silver">
                     <!-- Hero Content Start -->
                     <div class="hero-content-silver">
-                        {% include 'partials/sitewide/section-title.html' with subtitle="Powered by AI" title="Professional Marketing Planning - Become Unstoppable" title_tag='h1' title_class="text-anime-style-3" paragraph="Generate exhaustive, multi-channel marketing strategies for digital marketing, direct response marketing, traditional advertising, SEO, public relations, and much, much more. ." paragraph_delay="0.2s" %}
+                        {% include 'partials/sitewide/section-title.html' with subtitle=hero.subtitle|default:"Powered by AI" title=hero.title|default:"Professional Marketing Planning - Become Unstoppable" title_tag='h1' title_class="text-anime-style-3" paragraph=hero.paragraph|default:"Generate exhaustive, multi-channel marketing strategies for digital marketing, direct response marketing, traditional advertising, SEO, public relations, and much, much more." paragraph_delay="0.2s" %}
 
                         <!-- Hero Body Start -->
                         <div class="hero-body-silver">
                             <!-- Hero Button Start -->
                             <div class="hero-btn-silver wow fadeInUp" data-wow-delay="0.4s">
-                                <a href="contact.html" class="btn-default-silver btn-highlighted-silver">{{ MAIN_CTA_TEXT }}</a>
+                                <a href="{{ hero.cta_url|default:'/contact/' }}" class="btn-default-silver btn-highlighted-silver">{{ hero.cta_text|default:MAIN_CTA_TEXT }}</a>
                             </div>
                             <!-- Hero Button End -->
 
@@ -29,7 +30,7 @@
 
                                 <!-- Satisfy Client Content Start -->
                                 <div class="satisfy-client-content-silver">
-                                    <p><span>98%</span> - User Satisfaction</p>
+                                    <p>{{ hero.satisfaction_text|default:"<span>98%</span> - User Satisfaction"|safe }}</p>
                                 </div>
                                 <!-- Satisfy Client Content End -->
                             </div>
@@ -41,7 +42,7 @@
 
                     <!-- Hero Company Slider Box Start -->
                     <div class="hero-company-slider-box-silver">
-                        <p> Trusted by <span class="counter">100,000</span>+ Businesses. As Seen on:</p>
+                        <p>{{ hero.trust_text|default:"Trusted by <span class='counter'>100,000</span>+ Businesses. As Seen on:"|safe }}</p>
 
                         <!-- Hero Company Slider Start -->
                         <div class="hero-company-slider-silver">
@@ -98,3 +99,4 @@
         </div>
     </div>
 </div>
+{% endif %}
