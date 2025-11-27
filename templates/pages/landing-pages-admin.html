@@ -1,25 +1,10 @@
-{% extends 'base2.html' %}
+{% extends "base.html" %}
+{% block title %}Landing Pages Management - Venture Planner{% endblock %}
 {% load static %}
-{% block title %}Landing Pages Manager{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="page-header-box">
-                    <h1 class="text-anime-style-3">Landing Pages Manager</h1>
-                    <nav class="wow fadeInUp" data-wow-delay="0.25s">
-                        <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="{% url 'index' %}">Home</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">Landing Pages</li>
-                        </ol>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+
+{% include "partials/sitewide/generic-hero.html" %}
 
 <div class="page-content">
     <div class="container">
@@ -44,7 +29,7 @@
                         <h3>Create New Landing Page</h3>
                     </div>
                     <div class="card-body">
-                        <form method="post">
+                        <form method="post" id="createForm">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="create">
 
@@ -52,7 +37,11 @@
                                 <div class="col-md-6 mb-3">
                                     <label for="slug" class="form-label">URL Slug *</label>
                                     <input type="text" class="form-control" id="slug" name="slug" required placeholder="business-plans-saas">
-                                    <small class="text-muted">Will be: /your-slug/</small>
+                                    <small class="text-muted">Preview: <span id="slugPreview">/your-slug/</span></small>
+                                    <div id="slugSuggestion" class="mt-2" style="display: none;">
+                                        <small class="text-warning">⚠️ Spaces are not allowed in URLs. Suggested: <strong id="slugSuggested"></strong></small>
+                                        <button type="button" class="btn btn-sm btn-link p-0 ms-2" id="applySuggestion">Apply</button>
+                                    </div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="base_template" class="form-label">Base Template *</label>
@@ -123,7 +112,7 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary">Create Landing Page</button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">Create Landing Page</button>
                         </form>
                     </div>
                 </div>
@@ -238,6 +227,154 @@ function showEditModal(slug) {
     // For now, just link to the page - could build a full modal later
     alert('Edit functionality: To edit /' + slug + '/, use the CLI:\npython manage.py manage_landing_pages edit --slug ' + slug + '\n\nOr create a new page with your changes.');
 }
+
+// Slug validation with URL best practices
+document.addEventListener('DOMContentLoaded', function() {
+    const slugInput = document.getElementById('slug');
+    const slugPreview = document.getElementById('slugPreview');
+    const slugSuggestion = document.getElementById('slugSuggestion');
+    const slugSuggested = document.getElementById('slugSuggested');
+    const applySuggestionBtn = document.getElementById('applySuggestion');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('createForm');
+
+    if (!slugInput) return;
+
+    // Reserved slugs that shouldn't be used
+    const reservedSlugs = [
+        'admin', 'api', 'manage', 'static', 'media', 'login', 'logout',
+        'register', 'dashboard', 'settings', 'profile', 'account'
+    ];
+
+    function cleanSlug(value) {
+        return value
+            .toLowerCase()                     // Convert to lowercase
+            .trim()                            // Remove leading/trailing whitespace
+            .normalize('NFD')                  // Normalize unicode characters
+            .replace(/[\u0300-\u036f]/g, '')   // Remove diacritics/accents
+            .replace(/[^\w\s-]/g, '')          // Remove all non-word chars except spaces and hyphens
+            .replace(/\s+/g, '-')              // Replace spaces with hyphens
+            .replace(/[_]/g, '-')              // Replace underscores with hyphens
+            .replace(/\-+/g, '-')              // Replace multiple hyphens with single
+            .replace(/^\-|\-$/g, '');          // Remove leading/trailing hyphens
+    }
+
+    function isValidSlug(value) {
+        // Must be at least 3 characters
+        if (value.length < 3) {
+            return { valid: false, error: 'Slug must be at least 3 characters' };
+        }
+
+        // Must not exceed 100 characters
+        if (value.length > 100) {
+            return { valid: false, error: 'Slug must not exceed 100 characters' };
+        }
+
+        // Must only contain lowercase letters, numbers, and hyphens
+        if (!/^[a-z0-9\-]+$/.test(value)) {
+            return { valid: false, error: 'Only lowercase letters, numbers, and hyphens allowed' };
+        }
+
+        // Must not start or end with a hyphen
+        if (/^-|-$/.test(value)) {
+            return { valid: false, error: 'Cannot start or end with a hyphen' };
+        }
+
+        // Must not have consecutive hyphens
+        if (/--/.test(value)) {
+            return { valid: false, error: 'Cannot have consecutive hyphens' };
+        }
+
+        // Must contain at least one letter (not just numbers)
+        if (!/[a-z]/.test(value)) {
+            return { valid: false, error: 'Must contain at least one letter' };
+        }
+
+        // Must not be a reserved word
+        if (reservedSlugs.includes(value)) {
+            return { valid: false, error: 'This slug is reserved and cannot be used' };
+        }
+
+        return { valid: true };
+    }
+
+    function validateSlug() {
+        const value = slugInput.value;
+        const cleaned = cleanSlug(value);
+        const needsCleaning = value !== cleaned;
+
+        // Update preview
+        slugPreview.textContent = cleaned ? '/' + cleaned + '/' : '/your-slug/';
+
+        // Check if current value needs cleaning
+        if (needsCleaning) {
+            slugSuggested.textContent = cleaned;
+            slugSuggestion.querySelector('small').innerHTML = '⚠️ URL contains invalid characters. Suggested: <strong id="slugSuggested">' + cleaned + '</strong>';
+            slugSuggestion.style.display = 'block';
+            submitBtn.disabled = true;
+            submitBtn.classList.add('disabled');
+            slugInput.classList.add('is-invalid');
+            slugInput.classList.remove('is-valid');
+            return;
+        }
+
+        // Validate the cleaned slug
+        const validation = isValidSlug(value);
+
+        if (!validation.valid) {
+            // Show error message
+            const suggestion = cleanSlug(value);
+            const suggestionValidation = isValidSlug(suggestion);
+
+            if (suggestionValidation.valid) {
+                slugSuggested.textContent = suggestion;
+                slugSuggestion.querySelector('small').innerHTML = '⚠️ ' + validation.error + '. Suggested: <strong id="slugSuggested">' + suggestion + '</strong>';
+                slugSuggestion.style.display = 'block';
+            } else {
+                slugSuggestion.querySelector('small').innerHTML = '⚠️ ' + validation.error;
+                slugSuggestion.style.display = 'block';
+                document.getElementById('applySuggestion').style.display = 'none';
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('disabled');
+            slugInput.classList.add('is-invalid');
+            slugInput.classList.remove('is-valid');
+        } else {
+            // Valid slug
+            slugSuggestion.style.display = 'none';
+            document.getElementById('applySuggestion').style.display = 'inline';
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('disabled');
+            slugInput.classList.remove('is-invalid');
+            slugInput.classList.add('is-valid');
+        }
+    }
+
+    // Watch for input changes
+    slugInput.addEventListener('input', validateSlug);
+
+    // Apply suggestion button
+    applySuggestionBtn.addEventListener('click', function() {
+        const suggested = document.getElementById('slugSuggested').textContent;
+        slugInput.value = suggested;
+        validateSlug();
+    });
+
+    // Prevent form submission if slug is invalid
+    form.addEventListener('submit', function(e) {
+        const value = slugInput.value;
+        const cleaned = cleanSlug(value);
+        const validation = isValidSlug(value);
+
+        if (value !== cleaned || !validation.valid) {
+            e.preventDefault();
+            alert('Please fix the slug: ' + (validation.error || 'Invalid URL format'));
+            slugInput.focus();
+            return false;
+        }
+    });
+});
 </script>
 
 <style>
@@ -250,6 +387,39 @@ function showEditModal(slug) {
 .btn-sm {
     padding: 0.25rem 0.5rem;
     font-size: 0.875rem;
+}
+
+/* Slug validation styles */
+#slugPreview {
+    font-family: 'Courier New', monospace;
+    color: #0d6efd;
+    font-weight: 600;
+}
+
+#slugSuggestion {
+    background-color: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    padding: 0.5rem;
+}
+
+#slugSuggested {
+    font-family: 'Courier New', monospace;
+    color: #0d6efd;
+}
+
+.form-control.is-valid {
+    border-color: #198754;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.btn.disabled,
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 </style>
 {% endblock %}

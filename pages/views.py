@@ -346,6 +346,11 @@ def hero_admin(request):
 
     context = {
         'heroes': heroes,
+        'page_title': 'Hero Content Management',
+        'breadcrumbs': [
+            {'name': 'Home', 'url': 'index'},
+            {'name': 'Hero Content Management', 'url': None},
+        ],
     }
     return render(request, "pages/hero-admin.html", context)
 
@@ -514,6 +519,11 @@ def landing_pages_admin(request):
     context = {
         'pages': pages,
         'templates': templates,
+        'page_title': 'Landing Pages Management',
+        'breadcrumbs': [
+            {'name': 'Home', 'url': 'index'},
+            {'name': 'Landing Pages Management', 'url': None},
+        ],
     }
 
     return render(request, "pages/landing-pages-admin.html", context)
