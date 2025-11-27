@@ -426,6 +426,19 @@ def dynamic_landing_page(request, slug):
         hero_overrides['cta_text'] = page['hero_cta_text']
     if page.get('hero_cta_url'):
         hero_overrides['cta_url'] = page['hero_cta_url']
+
+    # Business plan specific fields
+    if page.get('hero_secondary_cta_text'):
+        hero_overrides['secondary_cta_text'] = page['hero_secondary_cta_text']
+    if page.get('hero_secondary_cta_url'):
+        hero_overrides['secondary_cta_url'] = page['hero_secondary_cta_url']
+
+    # Marketing plan specific fields
+    if page.get('hero_satisfaction_text'):
+        hero_overrides['satisfaction_text'] = page['hero_satisfaction_text']
+    if page.get('hero_trust_text'):
+        hero_overrides['trust_text'] = page['hero_trust_text']
+
     hero_overrides['enabled'] = True
 
     # Add to context
@@ -458,6 +471,10 @@ def landing_pages_admin(request):
                     'hero_paragraph': request.POST.get('hero_paragraph', ''),
                     'hero_cta_text': request.POST.get('hero_cta_text', ''),
                     'hero_cta_url': request.POST.get('hero_cta_url', ''),
+                    'hero_secondary_cta_text': request.POST.get('hero_secondary_cta_text', ''),
+                    'hero_secondary_cta_url': request.POST.get('hero_secondary_cta_url', ''),
+                    'hero_satisfaction_text': request.POST.get('hero_satisfaction_text', ''),
+                    'hero_trust_text': request.POST.get('hero_trust_text', ''),
                     'variant_name': request.POST.get('variant_name', ''),
                     'analytics_id': request.POST.get('analytics_id', ''),
                     'notes': request.POST.get('notes', ''),
@@ -481,6 +498,10 @@ def landing_pages_admin(request):
                     'hero_paragraph': request.POST.get('hero_paragraph', ''),
                     'hero_cta_text': request.POST.get('hero_cta_text', ''),
                     'hero_cta_url': request.POST.get('hero_cta_url', ''),
+                    'hero_secondary_cta_text': request.POST.get('hero_secondary_cta_text', ''),
+                    'hero_secondary_cta_url': request.POST.get('hero_secondary_cta_url', ''),
+                    'hero_satisfaction_text': request.POST.get('hero_satisfaction_text', ''),
+                    'hero_trust_text': request.POST.get('hero_trust_text', ''),
                     'variant_name': request.POST.get('variant_name', ''),
                     'analytics_id': request.POST.get('analytics_id', ''),
                     'notes': request.POST.get('notes', ''),

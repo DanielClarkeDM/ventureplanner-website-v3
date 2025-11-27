@@ -69,26 +69,68 @@
                             </div>
 
                             <h5 class="mt-4">Hero Content Overrides</h5>
+
                             <div class="mb-3">
-                                <label for="hero_title" class="form-label">Hero Title</label>
-                                <input type="text" class="form-control" id="hero_title" name="hero_title">
-                            </div>
-                            <div class="mb-3">
-                                <label for="hero_subtitle" class="form-label">Hero Subtitle</label>
+                                <label for="hero_subtitle" class="form-label">Subtitle</label>
                                 <input type="text" class="form-control" id="hero_subtitle" name="hero_subtitle">
                             </div>
+
                             <div class="mb-3">
-                                <label for="hero_paragraph" class="form-label">Hero Paragraph</label>
+                                <label for="hero_title" class="form-label">Title</label>
+                                <input type="text" class="form-control" id="hero_title" name="hero_title">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="hero_paragraph" class="form-label">Paragraph</label>
                                 <textarea class="form-control" id="hero_paragraph" name="hero_paragraph" rows="3"></textarea>
                             </div>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="hero_cta_text" class="form-label">CTA Text</label>
-                                    <input type="text" class="form-control" id="hero_cta_text" name="hero_cta_text">
+
+                            <!-- Business Plan Specific Fields -->
+                            <div id="businessHeroFields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="hero_cta_text" class="form-label">Primary CTA Text</label>
+                                        <input type="text" class="form-control" id="hero_cta_text" name="hero_cta_text">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="hero_cta_url" class="form-label">Primary CTA URL</label>
+                                        <input type="text" class="form-control" id="hero_cta_url" name="hero_cta_url">
+                                    </div>
                                 </div>
-                                <div class="col-md-6 mb-3">
-                                    <label for="hero_cta_url" class="form-label">CTA URL</label>
-                                    <input type="text" class="form-control" id="hero_cta_url" name="hero_cta_url">
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="hero_secondary_cta_text" class="form-label">Secondary CTA Text</label>
+                                        <input type="text" class="form-control" id="hero_secondary_cta_text" name="hero_secondary_cta_text">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="hero_secondary_cta_url" class="form-label">Secondary CTA URL</label>
+                                        <input type="text" class="form-control" id="hero_secondary_cta_url" name="hero_secondary_cta_url">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Marketing Plan Specific Fields -->
+                            <div id="marketingHeroFields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="marketing_cta_text" class="form-label">CTA Text</label>
+                                        <input type="text" class="form-control" id="marketing_cta_text" name="hero_cta_text">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="marketing_cta_url" class="form-label">CTA URL</label>
+                                        <input type="text" class="form-control" id="marketing_cta_url" name="hero_cta_url">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="hero_satisfaction_text" class="form-label">Satisfaction Text</label>
+                                    <input type="text" class="form-control" id="hero_satisfaction_text" name="hero_satisfaction_text">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="hero_trust_text" class="form-label">Trust Text</label>
+                                    <input type="text" class="form-control" id="hero_trust_text" name="hero_trust_text">
                                 </div>
                             </div>
 
@@ -374,6 +416,32 @@ document.addEventListener('DOMContentLoaded', function() {
             return false;
         }
     });
+
+    // Template-based hero field visibility
+    const baseTemplateSelect = document.getElementById('base_template');
+    const businessHeroFields = document.getElementById('businessHeroFields');
+    const marketingHeroFields = document.getElementById('marketingHeroFields');
+
+    function updateHeroFields() {
+        const template = baseTemplateSelect.value;
+
+        // Hide all template-specific fields first
+        businessHeroFields.style.display = 'none';
+        marketingHeroFields.style.display = 'none';
+
+        // Show relevant fields based on template
+        if (template === 'business-plans') {
+            businessHeroFields.style.display = 'block';
+        } else if (template === 'marketing-plans') {
+            marketingHeroFields.style.display = 'block';
+        }
+    }
+
+    // Watch for template changes
+    baseTemplateSelect.addEventListener('change', updateHeroFields);
+
+    // Initialize on page load
+    updateHeroFields();
 });
 </script>
 
