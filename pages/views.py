@@ -348,3 +348,172 @@ def hero_admin(request):
         'heroes': heroes,
     }
     return render(request, "pages/hero-admin.html", context)
+
+# Dynamic Landing Pages System
+from .landing_pages import (
+    get_landing_page_by_slug,
+    get_all_landing_pages,
+    create_landing_page,
+    update_landing_page,
+    delete_landing_page,
+    clone_landing_page,
+    get_available_base_templates
+)
+
+def dynamic_landing_page(request, slug):
+    """
+    Serve dynamic landing pages from TinyDB.
+
+    This view looks up the slug in landing_pages.json and renders
+    the appropriate template with content overrides.
+    """
+    page = get_landing_page_by_slug(slug)
+
+    if not page or not page.get('enabled', True):
+        # Page not found or disabled
+        from django.http import Http404
+        raise Http404("Landing page not found")
+
+    # Determine which view function to call based on base_template
+    base_template = page.get('base_template', 'business-plans')
+
+    # Get the base context from the appropriate view
+    if base_template == 'marketing-plans':
+        from .plan_data import get_plans_by_type
+        marketing_plans_list = get_plans_by_type('marketing')
+        latest_posts = Blog.objects.filter(draft=False)[:4]
+
+        context = {
+            'marketing_plans': marketing_plans_list,
+            'latest_posts': latest_posts,
+            'plans': [],  # Could load examples if needed
+        }
+        template_name = "pages/marketing-plans.html"
+
+    elif base_template == 'business-plans':
+        latest_posts = Blog.objects.filter(draft=False)[:4]
+        context = {
+            'latest_posts': latest_posts,
+        }
+        template_name = "pages/business-plans.html"
+
+    elif base_template == 'home':
+        context = {}
+        template_name = "pages/index.html"
+
+    else:
+        # Default to business plans
+        latest_posts = Blog.objects.filter(draft=False)[:4]
+        context = {
+            'latest_posts': latest_posts,
+        }
+        template_name = "pages/business-plans.html"
+
+    # Create hero content overrides
+    hero_overrides = {}
+    if page.get('hero_subtitle'):
+        hero_overrides['subtitle'] = page['hero_subtitle']
+    if page.get('hero_title'):
+        hero_overrides['title'] = page['hero_title']
+    if page.get('hero_paragraph'):
+        hero_overrides['paragraph'] = page['hero_paragraph']
+    if page.get('hero_cta_text'):
+        hero_overrides['cta_text'] = page['hero_cta_text']
+    if page.get('hero_cta_url'):
+        hero_overrides['cta_url'] = page['hero_cta_url']
+    hero_overrides['enabled'] = True
+
+    # Add to context
+    context['hero'] = hero_overrides
+    context['landing_page'] = page
+    context['page_title'] = page.get('page_title', '')
+    context['meta_description'] = page.get('meta_description', '')
+    context['meta_keywords'] = page.get('meta_keywords', '')
+
+    return render(request, template_name, context)
+
+
+def landing_pages_admin(request):
+    """Admin interface for managing landing pages."""
+    # Handle form submissions
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'create':
+            slug = request.POST.get('slug', '').strip()
+            base_template = request.POST.get('base_template')
+
+            if slug and base_template:
+                config = {
+                    'page_title': request.POST.get('page_title', ''),
+                    'meta_description': request.POST.get('meta_description', ''),
+                    'meta_keywords': request.POST.get('meta_keywords', ''),
+                    'hero_subtitle': request.POST.get('hero_subtitle', ''),
+                    'hero_title': request.POST.get('hero_title', ''),
+                    'hero_paragraph': request.POST.get('hero_paragraph', ''),
+                    'hero_cta_text': request.POST.get('hero_cta_text', ''),
+                    'hero_cta_url': request.POST.get('hero_cta_url', ''),
+                    'variant_name': request.POST.get('variant_name', ''),
+                    'analytics_id': request.POST.get('analytics_id', ''),
+                    'notes': request.POST.get('notes', ''),
+                    'enabled': request.POST.get('enabled') == 'on',
+                }
+
+                if create_landing_page(slug, base_template, config):
+                    messages.success(request, f'Successfully created landing page: /{slug}/')
+                else:
+                    messages.error(request, f'Failed to create page. Slug "{slug}" may already exist.')
+
+        elif action == 'edit':
+            slug = request.POST.get('slug')
+            if slug:
+                updates = {
+                    'page_title': request.POST.get('page_title', ''),
+                    'meta_description': request.POST.get('meta_description', ''),
+                    'meta_keywords': request.POST.get('meta_keywords', ''),
+                    'hero_subtitle': request.POST.get('hero_subtitle', ''),
+                    'hero_title': request.POST.get('hero_title', ''),
+                    'hero_paragraph': request.POST.get('hero_paragraph', ''),
+                    'hero_cta_text': request.POST.get('hero_cta_text', ''),
+                    'hero_cta_url': request.POST.get('hero_cta_url', ''),
+                    'variant_name': request.POST.get('variant_name', ''),
+                    'analytics_id': request.POST.get('analytics_id', ''),
+                    'notes': request.POST.get('notes', ''),
+                    'enabled': request.POST.get('enabled') == 'on',
+                }
+
+                if update_landing_page(slug, updates):
+                    messages.success(request, f'Successfully updated landing page: /{slug}/')
+                else:
+                    messages.error(request, f'Failed to update page.')
+
+        elif action == 'delete':
+            slug = request.POST.get('slug')
+            if slug and delete_landing_page(slug):
+                messages.success(request, f'Successfully deleted landing page: /{slug}/')
+            else:
+                messages.error(request, 'Failed to delete page.')
+
+        elif action == 'clone':
+            source_slug = request.POST.get('source_slug')
+            new_slug = request.POST.get('new_slug', '').strip()
+            variant_name = request.POST.get('variant_name', '')
+
+            if source_slug and new_slug:
+                if clone_landing_page(source_slug, new_slug, variant_name):
+                    messages.success(request, f'Successfully cloned /{source_slug}/ to /{new_slug}/')
+                else:
+                    messages.error(request, 'Failed to clone page. Check that source exists and new slug is available.')
+
+        return redirect('landing_pages_admin')
+
+    # GET request - show list
+    pages = get_all_landing_pages()
+    templates = get_available_base_templates()
+
+    context = {
+        'pages': pages,
+        'templates': templates,
+    }
+
+    return render(request, "pages/landing-pages-admin.html", context)

@@ -1,0 +1,255 @@
+{% extends 'base2.html' %}
+{% load static %}
+{% block title %}Landing Pages Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="page-header-box">
+                    <h1 class="text-anime-style-3">Landing Pages Manager</h1>
+                    <nav class="wow fadeInUp" data-wow-delay="0.25s">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'index' %}">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Landing Pages</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-content">
+    <div class="container">
+        {% if messages %}
+        <div class="row mb-4">
+            <div class="col-lg-12">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Create New Landing Page -->
+        <div class="row mb-5">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Create New Landing Page</h3>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="create">
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="slug" class="form-label">URL Slug *</label>
+                                    <input type="text" class="form-control" id="slug" name="slug" required placeholder="business-plans-saas">
+                                    <small class="text-muted">Will be: /your-slug/</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="base_template" class="form-label">Base Template *</label>
+                                    <select class="form-select" id="base_template" name="base_template" required>
+                                        {% for template in templates %}
+                                        <option value="{{ template.key }}">{{ template.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="variant_name" class="form-label">Variant Name</label>
+                                <input type="text" class="form-control" id="variant_name" name="variant_name" placeholder="A/B Test Variant A">
+                            </div>
+
+                            <h5 class="mt-4">SEO Settings</h5>
+                            <div class="mb-3">
+                                <label for="page_title" class="form-label">Page Title</label>
+                                <input type="text" class="form-control" id="page_title" name="page_title">
+                            </div>
+                            <div class="mb-3">
+                                <label for="meta_description" class="form-label">Meta Description</label>
+                                <textarea class="form-control" id="meta_description" name="meta_description" rows="2"></textarea>
+                            </div>
+
+                            <h5 class="mt-4">Hero Content Overrides</h5>
+                            <div class="mb-3">
+                                <label for="hero_title" class="form-label">Hero Title</label>
+                                <input type="text" class="form-control" id="hero_title" name="hero_title">
+                            </div>
+                            <div class="mb-3">
+                                <label for="hero_subtitle" class="form-label">Hero Subtitle</label>
+                                <input type="text" class="form-control" id="hero_subtitle" name="hero_subtitle">
+                            </div>
+                            <div class="mb-3">
+                                <label for="hero_paragraph" class="form-label">Hero Paragraph</label>
+                                <textarea class="form-control" id="hero_paragraph" name="hero_paragraph" rows="3"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="hero_cta_text" class="form-label">CTA Text</label>
+                                    <input type="text" class="form-control" id="hero_cta_text" name="hero_cta_text">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="hero_cta_url" class="form-label">CTA URL</label>
+                                    <input type="text" class="form-control" id="hero_cta_url" name="hero_cta_url">
+                                </div>
+                            </div>
+
+                            <h5 class="mt-4">Tracking</h5>
+                            <div class="mb-3">
+                                <label for="analytics_id" class="form-label">Analytics ID</label>
+                                <input type="text" class="form-control" id="analytics_id" name="analytics_id" placeholder="variant-a">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Campaign notes, target audience, etc."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="enabled" id="enabled" checked>
+                                    <label class="form-check-label" for="enabled">
+                                        Enable this landing page
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Create Landing Page</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Landing Pages -->
+        <div class="row mb-5">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Existing Landing Pages</h3>
+                    </div>
+                    <div class="card-body">
+                        {% if pages %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Slug</th>
+                                        <th>Base Template</th>
+                                        <th>Title</th>
+                                        <th>Variant</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for page in pages %}
+                                    <tr>
+                                        <td>
+                                            {% if page.enabled %}
+                                            <span class="badge bg-success">Active</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">Disabled</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="/{{ page.slug }}/" target="_blank">{{ page.slug }}</a>
+                                        </td>
+                                        <td>{{ page.base_template }}</td>
+                                        <td>{{ page.page_title|default:"—" }}</td>
+                                        <td>{{ page.variant_name|default:"—" }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-info" onclick="showEditModal('{{ page.slug }}')">Edit</button>
+                                            <button class="btn btn-sm btn-secondary" onclick="showCloneModal('{{ page.slug }}')">Clone</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deletePage('{{ page.slug }}')">Delete</button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No landing pages created yet. Use the form above to create one.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Form (hidden) -->
+<form id="deleteForm" method="post" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="slug" id="deleteSlug">
+</form>
+
+<!-- Clone Modal (hidden) -->
+<form id="cloneForm" method="post" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="clone">
+    <input type="hidden" name="source_slug" id="cloneSourceSlug">
+</form>
+
+<script>
+function deletePage(slug) {
+    if (confirm('Are you sure you want to delete /' + slug + '/? This cannot be undone.')) {
+        document.getElementById('deleteSlug').value = slug;
+        document.getElementById('deleteForm').submit();
+    }
+}
+
+function showCloneModal(slug) {
+    const newSlug = prompt('Enter new slug for cloned page:', slug + '-copy');
+    if (newSlug && newSlug.trim()) {
+        const variantName = prompt('Enter variant name (optional):');
+        document.getElementById('cloneSourceSlug').value = slug;
+
+        const form = document.getElementById('cloneForm');
+        const newSlugInput = document.createElement('input');
+        newSlugInput.type = 'hidden';
+        newSlugInput.name = 'new_slug';
+        newSlugInput.value = newSlug.trim();
+        form.appendChild(newSlugInput);
+
+        if (variantName) {
+            const variantInput = document.createElement('input');
+            variantInput.type = 'hidden';
+            variantInput.name = 'variant_name';
+            variantInput.value = variantName;
+            form.appendChild(variantInput);
+        }
+
+        form.submit();
+    }
+}
+
+function showEditModal(slug) {
+    // For now, just link to the page - could build a full modal later
+    alert('Edit functionality: To edit /' + slug + '/, use the CLI:\npython manage.py manage_landing_pages edit --slug ' + slug + '\n\nOr create a new page with your changes.');
+}
+</script>
+
+<style>
+.table {
+    margin-top: 20px;
+}
+.table td, .table th {
+    vertical-align: middle;
+}
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}

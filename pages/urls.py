@@ -27,4 +27,7 @@ urlpatterns = [
     path('support/submit/', views.support_submit, name='support_submit'),
     path('robots.txt', views.robots_txt, name='robots_txt'),
     path('manage/hero-content/', views.hero_admin, name='hero_admin'),
+    path('manage/landing-pages/', views.landing_pages_admin, name='landing_pages_admin'),
+    # Dynamic landing pages - MUST be last to avoid conflicts
+    path('<slug:slug>/', views.dynamic_landing_page, name='dynamic_landing_page'),
 ]
