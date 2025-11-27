@@ -6,7 +6,7 @@
 
 {% include "partials/sitewide/generic-hero.html" %}
 
-<div class="page-content">
+<div class="page-content mt-5">
     <div class="container">
         {% if messages %}
         <div class="row mb-4">
@@ -24,11 +24,12 @@
         <!-- Create New Landing Page -->
         <div class="row mb-5">
             <div class="col-lg-12">
-                <div class="card">
-                    <div class="card-header">
+                <div class="admin-card">
+                    <div class="admin-card-header dark-section">
                         <h3>Create New Landing Page</h3>
+                        <p class="admin-card-description">Configure your landing page settings and hero content</p>
                     </div>
-                    <div class="card-body">
+                    <div class="admin-card-body">
                         <form method="post" id="createForm">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="create">
@@ -58,7 +59,10 @@
                                 <input type="text" class="form-control" id="variant_name" name="variant_name" placeholder="A/B Test Variant A">
                             </div>
 
-                            <h5 class="mt-4">SEO Settings</h5>
+                            <div class="form-section-header">
+                                <i class="fi fi-tr-search-heart"></i>
+                                <span>SEO Settings</span>
+                            </div>
                             <div class="mb-3">
                                 <label for="page_title" class="form-label">Page Title</label>
                                 <input type="text" class="form-control" id="page_title" name="page_title">
@@ -68,7 +72,10 @@
                                 <textarea class="form-control" id="meta_description" name="meta_description" rows="2"></textarea>
                             </div>
 
-                            <h5 class="mt-4">Hero Content Overrides</h5>
+                            <div class="form-section-header">
+                                <i class="fi fi-tr-layout-fluid"></i>
+                                <span>Hero Content Overrides</span>
+                            </div>
 
                             <div class="mb-3">
                                 <label for="hero_subtitle" class="form-label">Subtitle</label>
@@ -134,7 +141,10 @@
                                 </div>
                             </div>
 
-                            <h5 class="mt-4">Tracking</h5>
+                            <div class="form-section-header">
+                                <i class="fi fi-tr-chart-line-up"></i>
+                                <span>Tracking & Notes</span>
+                            </div>
                             <div class="mb-3">
                                 <label for="analytics_id" class="form-label">Analytics ID</label>
                                 <input type="text" class="form-control" id="analytics_id" name="analytics_id" placeholder="variant-a">
@@ -153,8 +163,9 @@
                                     </label>
                                 </div>
                             </div>
-
-                            <button type="submit" class="btn btn-primary" id="submitBtn">Create Landing Page</button>
+                            <div class="pricing-btn w-25 mt-5">
+                                <button type="submit" class="btn-default" id="submitBtn">Create Landing Page</button>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -164,11 +175,12 @@
         <!-- Existing Landing Pages -->
         <div class="row mb-5">
             <div class="col-lg-12">
-                <div class="card">
-                    <div class="card-header">
+                <div class="admin-card">
+                    <div class="admin-card-header dark-section">
                         <h3>Existing Landing Pages</h3>
+                        <p class="admin-card-description">Manage your created landing pages</p>
                     </div>
-                    <div class="card-body">
+                    <div class="admin-card-body">
                         {% if pages %}
                         <div class="table-responsive">
                             <table class="table">
@@ -446,48 +458,367 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <style>
-.table {
-    margin-top: 20px;
-}
-.table td, .table th {
-    vertical-align: middle;
-}
-.btn-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.875rem;
+/* Modern Admin Card Styling */
+.admin-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    transition: box-shadow 0.3s ease;
 }
 
-/* Slug validation styles */
+.admin-card:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+.admin-card-header {
+    background-image: linear-gradient(0deg, rgba(5, 68, 66, 0.90) 14.06%, transparent 58.63%), url("{% static 'images/our-contact-us-bg.png' %}");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    color: #ffffff;
+    padding: 1.75rem 2rem;
+    border-bottom: none;
+}
+
+.admin-card-header i {
+    font-size: 1.5rem;
+    margin-right: 0.25rem;
+    transform: translateY(2px);
+    display: inline-block;
+    opacity: 0.9;
+}
+
+.admin-card-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.admin-card-description {
+    margin: 0.5rem 0 0 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    color: #ffffff;
+}
+
+.admin-card-body {
+    padding: 2rem;
+}
+
+/* Form Section Headers */
+.form-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0 1rem 0;
+    margin: 2rem 0 1.5rem 0;
+    border-bottom: 2px solid #e5e7eb;
+    color: #1f2937;
+}
+
+.form-section-header i {
+    font-size: 1.25rem;
+    color: #667eea;
+}
+
+.form-section-header span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* Enhanced Form Controls */
+.form-label {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background-color: #f9fafb;
+}
+
+.form-control:hover, .form-select:hover {
+    border-color: #d1d5db;
+    background-color: #ffffff;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    background-color: #ffffff;
+    outline: none;
+}
+
+.form-control.is-valid {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+}
+
+.form-control.is-invalid {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+}
+
+/* Slug Preview & Validation */
 #slugPreview {
     font-family: 'Courier New', monospace;
-    color: #0d6efd;
+    color: #667eea;
     font-weight: 600;
+    font-size: 0.95rem;
 }
 
 #slugSuggestion {
-    background-color: #fff3cd;
-    border: 1px solid #ffc107;
-    border-radius: 4px;
-    padding: 0.5rem;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.5rem;
 }
 
 #slugSuggested {
     font-family: 'Courier New', monospace;
-    color: #0d6efd;
+    color: #667eea;
+    font-weight: 600;
 }
 
-.form-control.is-valid {
-    border-color: #198754;
+/* Modern Button Styling */
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+    letter-spacing: 0.5px;
 }
 
-.form-control.is-invalid {
-    border-color: #dc3545;
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
 }
 
-.btn.disabled,
-.btn:disabled {
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
+}
+
+.btn-link {
+    color: #667eea;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.btn-link:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+/* Table Styling */
+.table {
+    margin-top: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table thead {
+    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+}
+
+.table thead th {
+    border: none;
+    padding: 1rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.table tbody tr:hover {
+    background-color: #f9fafb;
+    transform: scale(1.01);
+}
+
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    border: none;
+}
+
+.table tbody td a {
+    color: #667eea;
+    font-weight: 500;
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    transition: color 0.2s ease;
+}
+
+.table tbody td a:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+/* Badge Styling */
+.badge {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge.bg-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.badge.bg-secondary {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
+}
+
+/* Action Button Styling */
+.btn-info, .btn-secondary, .btn-danger {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    margin: 0 0.25rem;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
+}
+
+.btn-info:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    color: #ffffff;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* Checkbox Styling */
+.form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid #d1d5db;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.form-check-input:checked {
+    background-color: #054442;
+    border-color: #054442;
+}
+
+.form-check-label {
+    margin-left: 0.5rem;
+    color: #374151;
+    font-weight: 500;
+}
+
+/* Text Muted Enhancements */
+.text-muted {
+    color: #9ca3af !important;
+    font-size: 0.85rem;
+}
+
+/* Alert Styling */
+.alert {
+    border-radius: 8px;
+    border: none;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+}
+
+/* Empty State */
+.text-muted.no-pages {
+    text-align: center;
+    padding: 3rem;
+    color: #9ca3af;
+    font-size: 1rem;
+}
+
+.form-check {
+    display: flex;
+    flex-direction: row;
+    align-items: end;
+
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .admin-card-body {
+        padding: 1.5rem;
+    }
+
+    .admin-card-header {
+        padding: 1.5rem;
+    }
 }
 </style>
 {% endblock %}
