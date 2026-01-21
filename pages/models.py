@@ -55,7 +55,7 @@ class Blog(models.Model):
 
     class Meta:
         db_table = 'blog_blog'
-        ordering = ['id']
+        ordering = ['-id']
 
     def __str__(self):
         return self.title
